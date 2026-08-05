@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Custom comparison function for qsort */
+int compare(const void* a, const void* b) {
+    char str1[64];
+    char str2[64];
+    
+    char* s1 = *(char**)a;
+    char* s2 = *(char**)b;
+    
+    /* Concatenate s1 + s2 */
+    strcpy(str1, s1);
+    strcat(str1, s2);
+    
+    /* Concatenate s2 + s1 */
+    strcpy(str2, s2);
+    strcat(str2, s1);
+    
+    /* Compare in descending order */
+    return strcmp(str2, str1);
+}
+
+char* largestNumber(int* nums, int numsSize) {
+    /* Allocate space for string array pointers */
+    char** str_nums = (char**)malloc(numsSize * sizeof(char*));
+    int total_len = 0;
+    
+    for (int i = 0; i < numsSize; i++) {
+        str_nums[i] = (char*)malloc(12 * sizeof(char));
+        sprintf(str_nums[i], "%d", nums[i]);
+        total_len += strlen(str_nums[i]);
+    }
+    
+    /* Sort using the custom concatenation comparison logic */
+    qsort(str_nums, numsSize, sizeof(char*), compare);
+    
+    /* Edge case: If the largest number is "0", the whole number is "0" */
+    if (strcmp(str_nums[0], "0") == 0) {
+        char* zero_res = (char*)malloc(2 * sizeof(char));
+        strcpy(zero_res, "0");
+        
+        /* Cleanup memory */
+        for (int i = 0; i < numsSize; i++) free(str_nums[i]);
+        free(str_nums);
+        
+        return zero_res;
+    }
+    
+    /* Allocate memory buffer for the final combined string response */
+    char* result = (char*)malloc((total_len + 1) * sizeof(char));
+    result[0] = '\0';
+    
+    for (int i = 0; i < numsSize; i++) {
+        strcat(result, str_nums[i]);
+        free(str_nums[i]); /* Free inner buffer as we step through */
+    }
+    free(str_nums);
+    
+    return result;
+}
